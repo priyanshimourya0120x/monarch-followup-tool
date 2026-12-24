@@ -5,11 +5,17 @@ Contact: +91 8882374164 • pihucreators.in
 
 ## Kya karta hai
 
-- **🤖 AI Chat contacts:** "Laxmi Nagar ke parlours" ya "Nirman Vihar mein jinhe website chahiye"
-  likho — system area + category samajh kar **asli number wale** business contacts deta hai.
-  Data OpenStreetMap (Overpass API, free) se aata hai. **Number kabhi invent nahi hota** —
-  sirf wahi business dikhta hai jiska phone public listing mein hai. Kam milein toh app
-  sach batata hai, fake number jodkar list nahi bharta.
+- **🤖 AI Chat contacts (worldwide):** "Dubai ke salons", "London dentists",
+  "Toronto coaching institutes" ya "Laxmi Nagar ke parlours" likho — system sheher/desh
+  + category samajh kar **asli number wale** business contacts deta hai. Radius zarurat
+  par 6 km se 15/40 km tak badhta hai. **Number kabhi invent nahi hota** — sirf wahi
+  business dikhta hai jiska phone public listing mein hai. Kam milein toh app sach
+  batata hai, fake number jodkar list nahi bharta.
+- **Google records (optional):** Vercel par `GOOGLE_PLACES_API_KEY` set ho toh contacts
+  Google Places API se aate hain (naam, phone, address, website, rating) — ye wahi
+  records hain jo Google par available hain. Key Google Cloud Console se milti hai
+  (Places API enable karke), kharcha use par lagta hai (per search request). Bina key
+  ke free worldwide data (OpenStreetMap) chalta hai. Google Maps scrape nahi hota.
 - **Roz maximum 20 contacts** — din ka counter save hota hai. List ki last line mein
   WhatsApp restriction/band hone ki warning hamesha dikhti hai.
 - Har contact: naam, sahi number (mobile par tap = WhatsApp ready message ke saath),
@@ -20,14 +26,15 @@ Contact: +91 8882374164 • pihucreators.in
 - **AI message generator:** pitch / follow-up / price / proposal / payment / closing,
   tone + English/Hinglish. AI key ho toh AI, na ho toh smart template.
 - **1 month free trial**, phir ₹299 Starter / ₹499 Pro (payment abhi manual UPI/WhatsApp).
-- Mobile par app jaisa interface (neeche bottom navigation), premium cream/gold theme,
+- Mobile par app jaisa interface (neeche bottom navigation), soft ivory/charcoal premium theme (muted gold accent),
   Monarch Media logo, animations + halke sound effects (mute toggle ke saath).
 
 ## Tech
 
 Next.js (App Router). API routes:
 
-- `app/api/leads/route.js` — chat query parse → Nominatim geocode → Overpass search.
+- `app/api/leads/route.js` — chat query parse → worldwide Nominatim geocode →
+  Google Places (key ho toh) warna OpenStreetMap Overpass search, radius badha kar.
 - `app/api/ai/route.js` — AI message (key server-side only).
 
 Data abhi user ke browser `localStorage` mein hai (login/database agla step hai).
@@ -43,6 +50,9 @@ Trial/plan limits UI level par hain, payment enforcement nahi hai.
    - `AI_MODEL` — optional, default `gpt-4o-mini`
    - `AI_BASE_URL` — optional, default `https://api.openai.com/v1`
    Key set karke redeploy karo. Key kabhi code/GitHub mein mat dalna.
+   - `GOOGLE_PLACES_API_KEY` — optional, Google ke records se contacts ke liye.
+     Google Cloud Console → Places API (New) enable karo → API key banao →
+     yahan set karke redeploy karo. Kharcha use par lagta hai.
 4. Domain: Project → Settings → Domains → apna domain add karo aur DNS instructions follow karo.
 
 ## Local test
@@ -58,6 +68,8 @@ npm start        # http://localhost:3000
 
 - Hosting (Vercel Hobby): ₹0 shuruaat mein.
 - OpenStreetMap/Nominatim/Overpass: free (fair-use limits hain, isliye roz 20 contacts cap sahi hai).
+- Google Places API (optional): pay-per-use, Google Cloud billing se katega. Shuruaat mein
+  bina key ke free data kaafi hai; Google data tab lo jab users badhein.
 - AI API: pay-per-use, kam users par mahine ka lagbhag ₹500–2,000 ke andar.
 - Domain: lagbhag ₹800–1,200/saal (optional, baad mein).
 - WhatsApp API nahi use hoti — `wa.me` links se user khud send dabata hai, kharcha ₹0.

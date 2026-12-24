@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   STATUS_LABEL, HOT, money, todayStr, addDays, fmtDate, uid, pendingOf,
-  validateIndianPhone, waLink, templateMessage, quickMessage, contactPitch,
+  validateIndianPhone, validatePhone, waLink, templateMessage, quickMessage, contactPitch,
 } from '../lib/templates';
 
 const LS = {
@@ -146,7 +146,7 @@ export default function Home() {
   }
 
   function addLeadFromContact(contact) {
-    if (leads.some((l) => l.phone && contact.waNumber && validateIndianPhone(l.phone).wa === contact.waNumber)) {
+    if (leads.some((l) => l.phone && contact.waNumber && validatePhone(l.phone).wa === contact.waNumber)) {
       showToast('Ye contact pehle se Leads mein hai.');
       return;
     }
@@ -161,31 +161,23 @@ export default function Home() {
     showToast('✅ ' + contact.name + ' Leads mein add ho gaya.');
   }
 
-  const sparks = useMemo(() => Array.from({ length: 14 }, (_, i) => ({
-    left: (i * 73) % 100 + '%', bottom: '-4%',
-    fontSize: 12 + (i % 4) * 5, animationDuration: 11 + (i % 5) * 3 + 's', animationDelay: (i * 1.3) + 's',
-  })), []);
-
   if (!ready) {
-    return <div className="bg-fx" />;
+    return <div style={{ minHeight: '100dvh', background: 'var(--bg)' }} />;
   }
 
   return (
     <>
-      <div className="bg-fx">
-        {sparks.map((s, i) => <span key={i} className="spark" style={s}>✦</span>)}
-      </div>
       <div className="shell">
         <aside className="sidebar">
           <div className="side-logo">
             <img src="/monarch-logo.svg" alt="Monarch Media logo" />
-            <div><b>Monarch Media</b><span>FollowUp Assistant</span></div>
+            <div><b>FollowUp</b><span>Assistant</span></div>
           </div>
           {NAV.map((n) => (
             <button key={n.key} className={'nav-btn' + (view === n.key ? ' active' : '')} onClick={() => go(n.key)}>
               <span className="ic">{n.icon}</span>{n.label}
               {n.key === 'followups' && dueCount > 0 && <span className="nav-badge">{dueCount}</span>}
-              {n.key === 'chat' && <span className="nav-badge" style={{ background: 'var(--gold)' }}>{dailyLeft}</span>}
+              {n.key === 'chat' && <span className="nav-badge gold">{dailyLeft}</span>}
             </button>
           ))}
           <div style={{ marginTop: 'auto', fontSize: 12.5, color: 'var(--muted)', padding: '0 8px', lineHeight: 1.6 }}>
@@ -196,18 +188,15 @@ export default function Home() {
         </aside>
 
         <main className="main">
-          <div className="banner">
-            <div className="banner-in">
-              <img src="/monarch-logo.svg" alt="Monarch Media" />
-              <div>
-                <h1>Welcome Freelancers ⚡</h1>
-                <p>Roz 20 asli business contacts • AI messages • Follow-up asaan</p>
-              </div>
-              <span className="trial-chip">
-                {trialLeft === null ? '🎁 1 month FREE' : trialLeft > 0 ? `🎁 ${trialLeft} din free bache` : 'Plans dekho'}
-              </span>
-              <span className="bolt">⚡</span>
+          <div className="topbar">
+            <img src="/monarch-logo.svg" alt="Monarch Media" />
+            <div>
+              <h1>Welcome Freelancers</h1>
+              <p>Duniya bhar ke asli business contacts • AI messages • Follow-up asaan</p>
             </div>
+            <span className="trial-chip">
+              {trialLeft === null ? '1 month FREE trial' : trialLeft > 0 ? trialLeft + ' din free bache' : 'Plans dekho'}
+            </span>
           </div>
 
           {view === 'dashboard' && (
@@ -262,7 +251,7 @@ export default function Home() {
             <button key={key} className={view === key ? 'active' : ''} onClick={() => go(key)}>
               <span className="ic">{n.icon}</span>{n.label}
               {key === 'followups' && dueCount > 0 && <span className="nav-badge">{dueCount}</span>}
-              {key === 'chat' && <span className="nav-badge" style={{ background: 'var(--gold)' }}>{dailyLeft}</span>}
+              {key === 'chat' && <span className="nav-badge gold">{dailyLeft}</span>}
             </button>
           );
         })}
@@ -301,10 +290,10 @@ function Dashboard({ leads, groups, settings, go, trialLeft, startTrial, dailyLe
         <Stat num={active.reduce((s, l) => s + pendingOf(l), 0)} label="Payment Pending" moneyFmt />
       </div>
 
-      <div className="card" style={{ background: 'linear-gradient(120deg,#fff3cf,#fffdf8)' }}>
+      <div className="card">
         <h3>🤖 AI Chat se aaj ke contacts lao</h3>
         <p className="mini-sub" style={{ fontSize: 14.5 }}>
-          Bas likho jaise <b>“Laxmi Nagar ke parlours”</b> ya <b>“Nirman Vihar mein jinhe website chahiye”</b> —
+          Duniya ke kisi bhi sheher ka naam likho, jaise <b>“Dubai ke salons”</b>, <b>“London dentists”</b> ya <b>“Laxmi Nagar ke parlours”</b> —
           asli number wale business milenge, roz maximum 20.
         </p>
         <div className="row" style={{ marginTop: 12 }}>
@@ -330,7 +319,7 @@ function Dashboard({ leads, groups, settings, go, trialLeft, startTrial, dailyLe
             </div>
             <WaButton lead={l} settings={settings} />
           </div>
-        )) : <div className="empty">🎉 Aaj koi follow-up pending nahi hai.<br />AI Chat se naye contacts lao ya Leads mein lead add karo.</div>}
+        )) : <div className="empty"><span className="big">🎉</span>Aaj koi follow-up pending nahi hai.<br />AI Chat se naye contacts lao ya Leads mein lead add karo.</div>}
       </div>
 
       <div className="card">
@@ -354,7 +343,7 @@ function AiChat({ settings, dailyLeft, onContacts, addLead, showToast, soundOn, 
   const [messages, setMessages] = useState([
     {
       role: 'bot',
-      text: 'Hello! Main tumhara lead assistant hun 🤖 Area aur business type likho, main asli number wale contacts dunga. Jaise: "Laxmi Nagar ke parlours" ya "Nirman Vihar mein jinhe website chahiye". Roz maximum 20 contacts milenge, taaki tumhara WhatsApp safe rahe.',
+      text: 'Hello! Main tumhara lead assistant hun 🤖 Duniya ke kisi bhi sheher ka naam aur business type likho, main asli number wale contacts dunga. Jaise: "Dubai ke salons", "London dentists", "Toronto coaching institutes" ya "Laxmi Nagar ke parlours". Roz maximum 20 contacts milenge, taaki tumhara WhatsApp safe rahe.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -400,17 +389,17 @@ function AiChat({ settings, dailyLeft, onContacts, addLead, showToast, soundOn, 
   }
 
   const suggestions = [
+    'Dubai ke salons',
+    'London dentists',
+    'New York restaurants',
+    'Toronto coaching institutes',
     'Laxmi Nagar ke parlours',
-    'Nirman Vihar mein jinhe website chahiye',
-    'Dwarka ke dental clinic',
-    'Janakpuri ke coaching institute',
-    'Connaught Place ke restaurant',
   ];
 
   return (
     <section className="view">
       <h2 className="page">🤖 AI Chat — Contacts Lao</h2>
-      <p className="sub">Area + business type likho. Sirf asli number wale business milenge, fake number kabhi nahi.</p>
+      <p className="sub">Koi bhi sheher/desh + business type likho. Sirf asli number wale business milenge, fake number kabhi nahi.</p>
 
       <div className="card">
         <div className="daily-meter">
@@ -436,7 +425,8 @@ function AiChat({ settings, dailyLeft, onContacts, addLead, showToast, soundOn, 
         {busy && (
           <div className="msg bot">
             <span className="typing"><i /><i /><i /></span>
-            <div className="mini-sub">Asli businesses dhoondh raha hun, number check karke dunga…</div>
+            <div className="mini-sub">Duniya bhar ki listing mein asli businesses dhoondh raha hun, number check karke dunga…</div>
+            <div className="progress-track"><div className="progress-fill" /></div>
           </div>
         )}
         <div ref={endRef} />
@@ -451,14 +441,15 @@ function AiChat({ settings, dailyLeft, onContacts, addLead, showToast, soundOn, 
       <div className="chat-inputbar">
         <input value={input} onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
-          placeholder="Jaise: Laxmi Nagar ke parlours…" aria-label="Area aur business type likho" />
+          placeholder="Jaise: Dubai ke salons…" aria-label="Area aur business type likho" />
         <button className="btn primary" onClick={() => send()} disabled={busy || !input.trim()}>
           {busy ? '⏳' : 'Bhejo ➤'}
         </button>
       </div>
       <div className="chat-spacer" />
-      <p className="mini-sub" style={{ marginTop: 10 }}>
-        Contacts OpenStreetMap ki public listing se aate hain. Message bhejne se pehle naam/number ek baar dekh lena.
+      <p className="source-note">
+        Contacts public listing se aate hain — Google key connect ho toh Google ke records se, warna free worldwide data (OpenStreetMap) se.
+        Message bhejne se pehle naam/number ek baar dekh lena.
         {' '}<button className="chip" onClick={() => go('leads')}>Meri Leads dekho</button>
       </p>
     </section>
@@ -476,6 +467,8 @@ function ContactCard({ contact: c, index, settings, addLead, showToast, soundOn 
         {c.website
           ? <span className="tag green">🌐 Website hai</span>
           : <span className="tag">🌐 Listing mein website nahi dikhi</span>}
+        {c.rating ? <span className="tag gold">★ {c.rating}{c.ratingCount ? ' (' + c.ratingCount + ' reviews)' : ''}</span> : null}
+        {c.source ? <span className="tag">{c.source === 'Google' ? 'Google listing' : 'OpenStreetMap'}</span> : null}
       </div>
       <div style={{ marginTop: 8 }}>
         {wa
@@ -486,7 +479,7 @@ function ContactCard({ contact: c, index, settings, addLead, showToast, soundOn 
         {wa
           ? <a className="contact-phone" href={wa} target="_blank" rel="noreferrer">📱 {c.phoneDisplay} — tap karke WhatsApp karo</a>
           : c.phoneKind === 'landline'
-            ? <a className="contact-phone" style={{ color: 'var(--gold-deep)' }} href={'tel:' + c.phoneRaw.replace(/[^\d+]/g, '')}>☎️ {c.phoneDisplay} (landline — call karo, WhatsApp shayad na chale)</a>
+            ? <a className="contact-phone" style={{ color: 'var(--gold)' }} href={'tel:' + c.phoneRaw.replace(/[^\d+]/g, '')}>☎️ {c.phoneDisplay} (landline — call karo, WhatsApp shayad na chale)</a>
             : <span className="contact-phone" style={{ color: 'var(--red)' }}>⚠️ {c.phoneDisplay} — number verify karo, WhatsApp button nahi diya</span>}
       </div>
       <ul className="contact-summary">
@@ -513,7 +506,7 @@ const EMPTY_LEAD = {
 function LeadModal({ initial, onClose, onSave }) {
   const [f, setF] = useState(initial || { ...EMPTY_LEAD, nextFollowup: todayStr() });
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
-  const phoneCheck = f.phone ? validateIndianPhone(f.phone) : null;
+  const phoneCheck = f.phone ? validatePhone(f.phone) : null;
   return (
     <div className="modal-wrap" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -530,11 +523,11 @@ function LeadModal({ initial, onClose, onSave }) {
           <label className="f">Business ka naam</label>
           <input className="in" value={f.business} onChange={set('business')} placeholder="Jaise: Sharma Salon" />
           <label className="f">WhatsApp number *</label>
-          <input className="in" required inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="10 digit mobile number" />
+          <input className="in" required inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="Mobile number, international ho toh +971… jaise country code ke saath" />
           {phoneCheck && (phoneCheck.kind === 'mobile'
             ? <div className="mini-sub" style={{ color: 'var(--green)', fontWeight: 700 }}>✅ Sahi mobile number hai — WhatsApp chalega.</div>
             : phoneCheck.kind === 'landline'
-              ? <div className="mini-sub" style={{ color: 'var(--gold-deep)', fontWeight: 700 }}>☎️ Ye landline lagta hai — WhatsApp shayad na chale.</div>
+              ? <div className="mini-sub" style={{ color: 'var(--gold)', fontWeight: 700 }}>☎️ Ye landline lagta hai — WhatsApp shayad na chale.</div>
               : <div className="mini-sub" style={{ color: 'var(--red)', fontWeight: 700 }}>⚠️ Ye number sahi nahi lagta — ek baar check karo.</div>)}
           <div className="grid2">
             <div>
@@ -650,7 +643,7 @@ function Leads({ leads, setLeads, settings, go, showToast, soundOn }) {
         );
       }) : (
         <div className="card"><div className="empty">
-          Abhi koi lead nahi hai.<br />
+          <span className="big">👥</span>Abhi koi lead nahi hai.<br />
           🤖 AI Chat se asli contacts lao, ya ➕ Nayi Lead dabakar khud add karo.
         </div></div>
       )}
@@ -1008,6 +1001,7 @@ function Settings({ settings, setSettings, leads, setLeads, aiMode, showToast, s
           {aiMode === 'ai'
             ? 'AI key connect hai, messages AI se bante hain.'
             : 'AI key Vercel settings mein AI_API_KEY naam se dalti hai (README dekho). Key kabhi code mein mat dalna. Tab tak smart templates chalte hain.'}
+          {' '}Google ke records se contacts chahiye toh Vercel par GOOGLE_PLACES_API_KEY set karo (Google Cloud se milti hai, kharcha use par lagta hai). Bina key ke free worldwide data chalta hai.
         </p>
       </div>
 
